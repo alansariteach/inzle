@@ -79,6 +79,9 @@ input[type=text]:focus{border-color:var(--gold)}
 .qimg.photo{padding:0;max-height:240px}
 .qimg.brand{padding:18px;max-height:none;width:220px}
 .credit{text-align:center;color:#5d638f;font-size:11px;margin-top:18px}
+.choices{display:none;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+.choices span{background:#232a5e;border-radius:12px;padding:9px 6px;text-align:center;font-weight:700;font-size:14px;line-height:1.4}
+.choices span.ok{background:var(--ok);color:#002}
 .aidbar{display:flex;gap:8px;margin-bottom:12px}
 .aidbtn{flex:1;border:2px dashed #ffffff30;background:transparent;color:#fff;border-radius:14px;padding:8px 4px;font-weight:700;font-size:13px}
 .aidbtn.act{border-style:solid;border-color:var(--gold);background:#3a2f10}
@@ -127,10 +130,10 @@ input[type=text]:focus{border-color:var(--gold)}
     <h3>طريقة اللعب</h3>
     <ul>
       <li>كل فريق يختار ٣ فئات، فتصير اللوحة ٦ فئات و٣٦ سؤال.</li>
-      <li>الفريق اللي عليه الدور يختار سؤال ويجاوب خلال ٦٠ ثانية، وإذا ما عرف ياخذ الفريق الثاني فرصة ٣٠ ثانية.</li>
+      <li>الفريق اللي عليه الدور يختار سؤال ويجاوب خلال ٦٠ ثانية، وإذا خلص الوقت ياخذ الفريق الثاني ١٠ ثواني بس، وإذا ما جاوب الاثنين محد ياخذ نقاط.</li>
       <li>المقدّم ما يشوف الجواب إلا لمن يضغط «اظهر الإجابة»، وبعدها يحدد مين جاوب صح.</li>
       <li>المقدّم يقدر يزيد أو ينقص النقاط بأزرار + و −.</li>
-      <li>لكل فريق ٣ وسائل مساعدة، كل وحدة مرة وحدة: 🎯 جاوب جوابين · 🕳️ الحفرة (لو جاوبتوا صح تنخصم نفس النقاط من الخصم) · 📞 اتصال بصديق (+٣٠ ثانية).</li>
+      <li>لكل فريق ٣ وسائل مساعدة، كل وحدة مرة وحدة: 🔟 عشر خيارات (يطلع ١٠ أجوبة وواحد منها صح) · ⏱️ زيادة الوقت (+٣٠ ثانية) · 🕳️ الحفرة (لو جاوبتوا صح تنخصم نفس النقاط من الخصم).</li>
     </ul>
   </div>
   <p class="credit">صور السيارات من Wikimedia Commons · الأعلام flagcdn · الخرائط mapsicon</p>
@@ -169,6 +172,7 @@ input[type=text]:focus{border-color:var(--gold)}
   </div>
   <div class="qtext" id="qText"></div>
   <div class="qimgwrap" id="qImgWrap" style="display:none"><img class="qimg" id="qImg" alt=""></div>
+  <div class="choices" id="choices"></div>
   <div class="aidbar" id="aidbar"></div>
   <button class="btn" id="revealBtn" onclick="reveal()">اظهر الإجابة</button>
   <div class="answer" id="ans"></div>
@@ -199,14 +203,14 @@ window.addEventListener("error", e=>{ const b=document.getElementById("errbox");
 <script src="questions.js?v=5"></script>
 <script>
 const POINTS = {1:200, 2:400, 3:600};
-const AIDS = {two:{ic:"🎯", n:"جاوب جوابين"}, hole:{ic:"🕳️", n:"الحفرة"}, call:{ic:"📞", n:"اتصال بصديق"}};
-const MAIN_T = 60, STEAL_T = 30;
+const AIDS = {ten:{ic:"🔟", n:"عشر خيارات"}, time:{ic:"⏱️", n:"زيادة الوقت"}, hole:{ic:"🕳️", n:"الحفرة"}};
+const MAIN_T = 60, STEAL_T = 10;
 let S = null, cur = null, tick = null;
 const $ = id => document.getElementById(id);
 
 function fresh(){
   return {names:["الفريق الأول","الفريق الثاني"], picks:[[],[]], step:0, board:[], scores:[0,0], turn:0,
-          aids:[{two:1,hole:1,call:1},{two:1,hole:1,call:1}], screen:"home"};
+          aids:[{ten:1,time:1,hole:1},{ten:1,time:1,hole:1}], screen:"home"};
 }
 function save(){ try{ localStorage.setItem("inzle", JSON.stringify(S)); }catch(e){} }
 let boardScroll = 0;
@@ -364,6 +368,7 @@ function openQ(ci,i){
     wrap.style.display = "block";
   } else { wrap.style.display="none"; img.removeAttribute("src"); }
   $("ans").style.display = "none";
+  $("choices").style.display = "none"; $("choices").innerHTML = "";
   $("who").style.display = "none";
   $("revealBtn").style.display = "block";
 
@@ -382,8 +387,8 @@ function renderAids(){
       if(cur.act[k]) return;
       if(!confirm("تستخدمون «" + AIDS[k].n + "» لـ " + S.names[t] + "؟ ما تقدرون تستخدمونها مرة ثانية.")) return;
       S.aids[t][k] = 0; cur.act[k] = true;
-      if(k==="call"){ cur.time += 30; cur.max += 30; drawTimer(); toast("📞 +٣٠ ثانية"); }
-      if(k==="two") toast("🎯 يقدرون يجاوبون جوابين");
+      if(k==="time"){ cur.time += 30; cur.max += 30; drawTimer(); toast("⏱️ +٣٠ ثانية"); }
+      if(k==="ten"){ showChoices(); toast("🔟 واحد من هالـ١٠ هو الصح"); }
       if(k==="hole") toast("🕳️ لو جاوبوا صح تنخصم النقاط من الخصم");
       save(); renderAids(); refreshScores();
     };
@@ -421,7 +426,19 @@ function toggleTimer(){
   cur.running = !cur.running;
   $("tPause").textContent = cur.running ? "⏸ إيقاف" : "▶ تشغيل";
 }
+function showChoices(){
+  const cell = cur.cell, c = cat(S.board[cur.ci].id), a = cell.a;
+  const t = cell.img ? cell.img[0] : null, num = /\d/.test(a);
+  let pool = c.q.filter(q=>q[2]!==a && (t ? (q[3]&&q[3][0]===t) : !q[3]) && (/\d/.test(q[2])===num)).map(q=>q[2]);
+  if(pool.length < 9) pool = pool.concat(c.q.filter(q=>q[2]!==a && !pool.includes(q[2])).map(q=>q[2]));
+  pool = [...new Set(pool)];
+  const opts = shuffle(shuffle(pool).slice(0,9).concat([a]));
+  const box = $("choices"); box.innerHTML = "";
+  opts.forEach(o=>{ const sp=document.createElement("span"); sp.textContent=o; if(o===a) sp.dataset.ok=1; box.appendChild(sp); });
+  box.style.display = "grid";
+}
 function reveal(){
+  document.querySelectorAll("#choices span[data-ok]").forEach(e=>e.classList.add("ok"));
   cur.revealed = true; cur.running = false; clearInterval(tick);
   const a = $("ans"); a.innerHTML = "<small>الإجابة</small>";
   a.appendChild(document.createTextNode(cur.cell.a));
@@ -483,7 +500,7 @@ function newGame(force){
 }
 
 (function init(){
-  try{ S = JSON.parse(localStorage.getItem("inzle")); }catch(e){ S = null; }
+  try{ S = JSON.parse(localStorage.getItem("inzle")); if(S && !("ten" in S.aids[0])) S = null; }catch(e){ S = null; }
   if(S && ["pick","board","q"].includes(S.screen)){
     $("resumeBtn").style.display = "block";
     $("nA").value = S.names[0]; $("nB").value = S.names[1];
