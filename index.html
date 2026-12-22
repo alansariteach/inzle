@@ -71,8 +71,12 @@ input[type=text]:focus{border-color:var(--gold)}
 .tctl{display:flex;gap:8px;margin-top:8px}
 .tctl button{border:0;border-radius:12px;background:var(--card2);color:#fff;padding:6px 14px;font-weight:700}
 .qtext{font-size:23px;font-weight:900;text-align:center;line-height:1.7;margin:4px 0 12px}
-.qimg{display:block;margin:0 auto 12px;max-width:100%;max-height:220px;border-radius:12px;background:#fff;padding:6px}
+.qimgwrap{overflow:hidden;margin:0 auto 12px;width:fit-content;max-width:100%;border-radius:14px;background:#fff}
+.qimg{display:block;max-width:100%;max-height:230px;padding:6px}
 .qimg.map{background:#e9ecff;padding:14px}
+.qimg.photo{padding:0;max-height:240px}
+.qimg.brand{padding:18px;max-height:none;width:220px}
+.credit{text-align:center;color:#5d638f;font-size:11px;margin-top:18px}
 .aidbar{display:flex;gap:8px;margin-bottom:12px}
 .aidbtn{flex:1;border:2px dashed #ffffff30;background:transparent;color:#fff;border-radius:14px;padding:8px 4px;font-weight:700;font-size:13px}
 .aidbtn.act{border-style:solid;border-color:var(--gold);background:#3a2f10}
@@ -123,6 +127,7 @@ input[type=text]:focus{border-color:var(--gold)}
       <li>لكل فريق ٣ وسائل مساعدة، كل وحدة مرة وحدة: 🎯 جاوب جوابين · 🕳️ الحفرة (لو جاوبتوا صح تنخصم نفس النقاط من الخصم) · 📞 اتصال بصديق (+٣٠ ثانية).</li>
     </ul>
   </div>
+  <p class="credit">صور السيارات من Wikimedia Commons · الأعلام flagcdn · الخرائط mapsicon</p>
 </section>
 
 <section class="screen" id="pick">
@@ -157,7 +162,7 @@ input[type=text]:focus{border-color:var(--gold)}
     <div class="tctl"><button onclick="toggleTimer()" id="tPause">⏸ إيقاف</button><button onclick="nextChance()" id="tSteal">فرصة الفريق الثاني</button></div>
   </div>
   <div class="qtext" id="qText"></div>
-  <img class="qimg" id="qImg" alt="" style="display:none">
+  <div class="qimgwrap" id="qImgWrap" style="display:none"><img class="qimg" id="qImg" alt=""></div>
   <div class="aidbar" id="aidbar"></div>
   <button class="btn" id="revealBtn" onclick="reveal()">اظهر الإجابة</button>
   <div class="answer" id="ans"></div>
@@ -180,174 +185,8 @@ input[type=text]:focus{border-color:var(--gold)}
 
 <div class="toast" id="toast"></div>
 
+<script src="questions.js?v=3"></script>
 <script>
-const FLAG = c => "https://flagcdn.com/w320/" + c + ".png";
-const MAP  = c => "https://cdn.jsdelivr.net/gh/djaiss/mapsicon@master/all/" + c + "/vector.svg";
-
-// [المستوى 1=200 2=400 3=600, السؤال, الجواب, صورة اختيارية F:علم M:خريطة]
-const CATS = [
- {id:"movies", n:"أفلام", ic:"🎬", q:[
-  [1,"ما اسم الأسد الصغير بطل فيلم The Lion King؟","سيمبا"],
-  [1,"ما اسم رجل الثلج المرح في فيلم Frozen؟","أولاف"],
-  [1,"في أي فيلم تغرق سفينة ضخمة من بطولة ليوناردو دي كابريو؟","تايتانيك Titanic"],
-  [2,"من الممثل الذي أدى دور الجوكر في فيلم The Dark Knight سنة 2008؟","هيث ليدجر"],
-  [2,"كم عدد أحجار الخلود التي جمعها ثانوس في أفلام Avengers؟","6 أحجار"],
-  [2,"من مخرج فيلم Inception؟","كريستوفر نولان"],
-  [3,"ما الفيلم الكوري الذي فاز بجائزة أوسكار أفضل فيلم عام 2020؟","Parasite (طفيلي)"],
-  [3,"في فيلم The Matrix، ما لون الحبة التي اختارها نيو؟","الحمراء"],
-  [3,"ما اسم العالم الذي تدور فيه أحداث فيلم Avatar؟","باندورا"]]},
- {id:"series", n:"مسلسلات", ic:"📺", q:[
-  [1,"ما اسم المسلسل الإسباني عن سرقة دار سك العملة بأقنعة دالي؟","La Casa de Papel (البروفيسور)"],
-  [1,"في مسلسل Friends، في أي مدينة تعيش الشخصيات؟","نيويورك"],
-  [1,"مسلسل كويتي كوميدي شهير بطولة عبدالحسين عبدالرضا وسعد الفرج اسمه «درب ...»؟","درب الزلق"],
-  [2,"في مسلسل Breaking Bad، ما كانت مهنة والتر وايت في البداية؟","مدرس كيمياء"],
-  [2,"ما اسم المسلسل الكوري الذي يتنافس فيه المشاركون في ألعاب أطفال قاتلة؟","Squid Game (لعبة الحبار)"],
-  [2,"في Game of Thrones، ما اسم العائلة التي تربى فيها جون سنو؟","ستارك"],
-  [3,"في مسلسل Prison Break، ما اسم أخو مايكل اللي يحاول يهرّبه؟","لينكولن بوروز"],
-  [3,"مسلسل تركي تاريخي اسمه «قيامة ...»، أكمل الاسم","أرطغرل"],
-  [3,"من الممثل الذي أدى دور شيرلوك هولمز في مسلسل Sherlock البريطاني؟","بنديكت كمبرباتش"]]},
- {id:"football", n:"كرة قدم", ic:"⚽", q:[
-  [1,"كم لاعب لكل فريق داخل الملعب؟","11 لاعب"],
-  [1,"أي منتخب فاز بكأس العالم 2022؟","الأرجنتين"],
-  [1,"في أي نادٍ إسباني لعب ميسي معظم مسيرته؟","برشلونة"],
-  [2,"في أي دولة أقيم كأس العالم 2022؟","قطر"],
-  [2,"ما النادي الأكثر فوزاً بدوري أبطال أوروبا؟","ريال مدريد"],
-  [2,"كم مرة فازت البرازيل بكأس العالم؟","5 مرات"],
-  [3,"في أي كأس عالم شارك منتخب الكويت؟","كأس العالم 1982 في إسبانيا"],
-  [3,"من الهداف التاريخي لكأس العالم؟","ميروسلاف كلوزه (16 هدف)"],
-  [3,"أي منتخب فاز بأول كأس عالم سنة 1930؟","الأوروغواي"]]},
- {id:"flags", n:"أعلام", ic:"🚩", q:[
-  [1,"لمن هذا العلم؟","اليابان","F:jp"],
-  [1,"لمن هذا العلم؟","البرازيل","F:br"],
-  [1,"لمن هذا العلم؟","كندا","F:ca"],
-  [2,"لمن هذا العلم؟","كوريا الجنوبية","F:kr"],
-  [2,"لمن هذا العلم؟","المكسيك","F:mx"],
-  [2,"لمن هذا العلم؟","الأرجنتين","F:ar"],
-  [3,"لمن هذا العلم؟","نيبال","F:np"],
-  [3,"لمن هذا العلم؟","بوتان","F:bt"],
-  [3,"لمن هذا العلم؟","كازاخستان","F:kz"]]},
- {id:"maps", n:"خرائط", ic:"🗺️", q:[
-  [1,"خريطة أي دولة هذي؟","إيطاليا","M:it"],
-  [1,"خريطة أي دولة هذي؟","السعودية","M:sa"],
-  [1,"خريطة أي دولة هذي؟","مصر","M:eg"],
-  [2,"خريطة أي دولة هذي؟","اليابان","M:jp"],
-  [2,"خريطة أي دولة هذي؟","تركيا","M:tr"],
-  [2,"خريطة أي دولة هذي؟","الهند","M:in"],
-  [3,"خريطة أي دولة هذي؟","تشيلي","M:cl"],
-  [3,"خريطة أي دولة هذي؟","سلطنة عُمان","M:om"],
-  [3,"خريطة أي دولة هذي؟","إيرلندا","M:ie"]]},
- {id:"anime", n:"أنمي", ic:"🍥", q:[
-  [1,"ما اسم بطل أنمي ون بيس؟","مونكي دي لوفي"],
-  [1,"ما اسم المحقق اللي تحوّل لطفل صغير في الأنمي المشهور؟","كونان (شينيتشي كودو)"],
-  [1,"ما اسم بطل أنمي Dragon Ball؟","غوكو"],
-  [2,"في Attack on Titan، ما اسم البطل؟","إيرين ييغر"],
-  [2,"ما اسم «الكابتن ماجد» في النسخة اليابانية؟","تسوباسا أوزورا"],
-  [2,"في أي قرية يعيش ناروتو؟","قرية الورق (كونوها)"],
-  [3,"في Death Note، ما اسم الشينيغامي اللي أسقط الدفتر؟","ريوك"],
-  [3,"في Hunter x Hunter، ما اسم صديق غون اللي من عائلة قتلة؟","كيلوا"],
-  [3,"في Fullmetal Alchemist، ما اسم الأخ اللي روحه مربوطة بدرع؟","ألفونس إلريك"]]},
- {id:"cars", n:"سيارات", ic:"🚗", q:[
-  [1,"أي شركة تصنع سيارة لاند كروزر؟","تويوتا"],
-  [1,"شعار أي شركة حصان أسود على خلفية صفراء؟","فيراري"],
-  [1,"من أي دولة شركة BMW؟","ألمانيا"],
-  [2,"شعار أي شركة ثور هائج؟","لامبورغيني"],
-  [2,"أي شركة تصنع سيارة باترول؟","نيسان"],
-  [2,"أي شركة سيارات كهربائية يرأسها إيلون ماسك؟","تسلا"],
-  [3,"في أي مدينة ألمانية مقر شركة بورشه؟","شتوتغارت"],
-  [3,"شنو معنى اختصار BMW؟","مصانع محركات بافاريا (Bayerische Motoren Werke)"],
-  [3,"أي شركة يابانية شعارها ٦ نجوم (عنقود الثريا)؟","سوبارو"]]},
- {id:"general", n:"معلومات عامة", ic:"🧠", q:[
-  [1,"كم عدد قارات العالم؟","7"],
-  [1,"ما أكبر محيط في العالم؟","المحيط الهادئ"],
-  [1,"ما أسرع حيوان بري؟","الفهد"],
-  [2,"ما أطول نهر في العالم؟","النيل"],
-  [2,"كم عدد أسنان الإنسان البالغ؟","32 سن"],
-  [2,"ما العنصر الذي رمزه الكيميائي O؟","الأكسجين"],
-  [3,"ما أصغر دولة في العالم مساحةً؟","الفاتيكان"],
-  [3,"كم عدد عظام جسم الإنسان البالغ؟","206"],
-  [3,"ما المعدن اللي يكون سائل في درجة حرارة الغرفة؟","الزئبق"]]},
- {id:"capitals", n:"عواصم", ic:"🏙️", q:[
-  [1,"ما عاصمة فرنسا؟","باريس"],
-  [1,"ما عاصمة مصر؟","القاهرة"],
-  [1,"ما عاصمة السعودية؟","الرياض"],
-  [2,"ما عاصمة تركيا؟","أنقرة"],
-  [2,"ما عاصمة أستراليا؟","كانبرا"],
-  [2,"ما عاصمة كندا؟","أوتاوا"],
-  [3,"ما عاصمة البرازيل؟","برازيليا"],
-  [3,"ما عاصمة نيوزيلندا؟","ويلنغتون"],
-  [3,"ما عاصمة كازاخستان؟","أستانا"]]},
- {id:"kuwait", n:"الكويت", ic:"🏝️", q:[
-  [1,"ما عملة الكويت؟","الدينار الكويتي"],
-  [1,"في أي يوم العيد الوطني الكويتي؟","25 فبراير"],
-  [1,"ما اسم الأبراج الثلاثة الشهيرة على البحر؟","أبراج الكويت"],
-  [2,"في أي سنة استقلت الكويت؟","1961"],
-  [2,"في أي يوم عيد التحرير؟","26 فبراير"],
-  [2,"ما أعلى برج في الكويت؟","برج الحمراء"],
-  [3,"ما أكبر جزيرة في الكويت؟","بوبيان"],
-  [3,"أي جزيرة كويتية فيها آثار يونانية قديمة؟","فيلكا"],
-  [3,"في أي سنة صدر دستور الكويت؟","1962"]]},
- {id:"games", n:"ألعاب فيديو", ic:"🎮", q:[
-  [1,"ما اسم السبّاك بطل ألعاب نينتندو؟","ماريو"],
-  [1,"ما اسم لعبة البناء بالمكعبات الشهيرة؟","ماينكرافت"],
-  [1,"ما اسم القنفذ الأزرق السريع؟","سونيك"],
-  [2,"أي شركة تصنع جهاز بلايستيشن؟","سوني"],
-  [2,"كم لاعب تقريباً في مباراة PUBG العادية؟","100 لاعب"],
-  [2,"ما اسم بطل سلسلة The Legend of Zelda؟","لينك"],
-  [3,"ما اسم المدينة الخيالية في لعبة GTA V؟","لوس سانتوس"],
-  [3,"ما اسم العملة الافتراضية في Fortnite؟","V-Bucks (في-باكس)"],
-  [3,"أي شركة تطور سلسلة FIFA / EA Sports FC؟","EA (إلكترونيك آرتس)"]]},
- {id:"tech", n:"تكنولوجيا", ic:"💻", q:[
-  [1,"أي شركة تصنع الآيفون؟","أبل"],
-  [1,"من مؤسس مايكروسوفت المشهور؟","بيل غيتس"],
-  [1,"من مؤسس فيسبوك؟","مارك زوكربيرغ"],
-  [2,"ما اسم المساعد الصوتي في أجهزة أبل؟","سيري"],
-  [2,"كم بت في البايت الواحد؟","8"],
-  [2,"شنو معنى اختصار WWW؟","World Wide Web (الشبكة العالمية)"],
-  [3,"في أي سنة أُطلق أول آيفون؟","2007"],
-  [3,"شنو معنى اختصار CPU؟","وحدة المعالجة المركزية"],
-  [3,"لغة برمجة مشهورة اسمها نفس اسم ثعبان؟","بايثون Python"]]},
- {id:"islam", n:"إسلاميات", ic:"🕌", q:[
-  [1,"كم عدد أركان الإسلام؟","5"],
-  [1,"ما أول سورة في المصحف؟","الفاتحة"],
-  [1,"من النبي اللي ابتلعه الحوت؟","يونس عليه السلام"],
-  [2,"كم عدد سور القرآن الكريم؟","114"],
-  [2,"ما أطول سورة في القرآن؟","البقرة"],
-  [2,"من أول مؤذن في الإسلام؟","بلال بن رباح"],
-  [3,"ما السورة الوحيدة التي لا تبدأ بالبسملة؟","التوبة"],
-  [3,"في أي سنة هجرية كانت غزوة بدر؟","السنة الثانية للهجرة"],
-  [3,"كم سنة تقريباً استمر نزول الوحي؟","23 سنة"]]},
- {id:"animals", n:"حيوانات", ic:"🦁", q:[
-  [1,"ما أكبر حيوان على الأرض؟","الحوت الأزرق"],
-  [1,"أي حيوان يلقبونه «سفينة الصحراء»؟","الجمل"],
-  [1,"كم رجل للعنكبوت؟","8"],
-  [2,"أي حيوان عنده ٣ قلوب؟","الأخطبوط"],
-  [2,"ما أطول حيوان في العالم؟","الزرافة"],
-  [2,"ما الحيوان الثديي الوحيد اللي يطير؟","الخفاش"],
-  [3,"ما أسرع طائر في الانقضاض؟","الشاهين (الصقر الجوّال)"],
-  [3,"كم عدد أجزاء معدة البقرة؟","4"],
-  [3,"ما اسم صغير الحصان؟","المهر"]]},
- {id:"food", n:"أكلات", ic:"🍔", q:[
-  [1,"أكلة يابانية من رز وسمك نيء؟","سوشي"],
-  [1,"أكلة إيطالية عجين وصلصة طماط وجبن مخبوزة؟","بيتزا"],
-  [1,"من أي دولة أكلة التاكو؟","المكسيك"],
-  [2,"ما المكوّن الأساسي في صلصة الغواكامولي؟","الأفوكادو"],
-  [2,"من أي دولة أكلة البايلا؟","إسبانيا"],
-  [2,"من أي دولة أكلة الكشري؟","مصر"],
-  [3,"ما أغلى بهار في العالم؟","الزعفران"],
-  [3,"أكلة كويتية من رز وسمك مقلي وصلصة اسمها «... سمك»؟","مطبق سمك"],
-  [3,"أكلة فيتنامية مشهورة عبارة عن شوربة نودلز؟","فو (Pho)"]]},
- {id:"sports", n:"رياضات", ic:"🏅", q:[
-  [1,"كم حلقة في شعار الألعاب الأولمبية؟","5"],
-  [1,"كم نقطة تساوي الرمية من خلف القوس في كرة السلة؟","3 نقاط"],
-  [1,"في أي رياضة يشتهر محمد علي كلاي؟","الملاكمة"],
-  [2,"كم لاعب في فريق كرة السلة داخل الملعب؟","5"],
-  [2,"ما أشهر بطولة تنس تقام على العشب في لندن؟","ويمبلدون"],
-  [2,"من العدّاء الجامايكي صاحب الرقم القياسي في 100 متر؟","يوسين بولت"],
-  [3,"كم مدة الجولة الواحدة في ملاكمة المحترفين؟","3 دقائق"],
-  [3,"كم مسافة سباق الماراثون تقريباً؟","42 كيلومتر (42.195)"],
-  [3,"في أي مدينة أقيمت أولمبياد 2024؟","باريس"]]}
-];
-
 const POINTS = {1:200, 2:400, 3:600};
 const AIDS = {two:{ic:"🎯", n:"جاوب جوابين"}, hole:{ic:"🕳️", n:"الحفرة"}, call:{ic:"📞", n:"اتصال بصديق"}};
 const MAIN_T = 60, STEAL_T = 30;
@@ -359,7 +198,12 @@ function fresh(){
           aids:[{two:1,hole:1,call:1},{two:1,hole:1,call:1}], screen:"home"};
 }
 function save(){ try{ localStorage.setItem("inzle", JSON.stringify(S)); }catch(e){} }
-function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); window.scrollTo(0,0); }
+let boardScroll = 0;
+function show(id, y){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); window.scrollTo(0, y||0); }
+// منع تكرار الأسئلة بين الألعاب
+function qKey(q){ let h=0; for(const ch of q[1]+q[2]) h=(h*31+ch.charCodeAt(0))|0; return h.toString(36); }
+function getSeen(){ try{ return JSON.parse(localStorage.getItem("inzle_seen"))||{}; }catch(e){ return {}; } }
+function setSeen(o){ try{ localStorage.setItem("inzle_seen", JSON.stringify(o)); }catch(e){} }
 function toast(t){ const el=$("toast"); el.textContent=t; el.style.display="block"; clearTimeout(el._t); el._t=setTimeout(()=>el.style.display="none",1800); }
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 const cat = id => CATS.find(c=>c.id===id);
@@ -423,7 +267,17 @@ function buildBoard(){
   const order = [S.picks[0][0],S.picks[1][0],S.picks[0][1],S.picks[1][1],S.picks[0][2],S.picks[1][2]];
   S.board = order.map(id=>{
     const c = cat(id), cells = [], lv = {};
-    [1,2,3].forEach(d=> lv[d] = shuffle(c.q.filter(x=>x[0]===d)).slice(0,2));
+    const seen = getSeen(); seen[id] = seen[id] || [];
+    [1,2,3].forEach(d=>{
+      const all = c.q.filter(x=>x[0]===d);
+      let fresh = all.filter(x=>!seen[id].includes(qKey(x)));
+      if(fresh.length < 2){ // خلصت أسئلة هالمستوى: نبدأ دورة جديدة له
+        const keys = all.map(qKey); seen[id] = seen[id].filter(k=>!keys.includes(k)); fresh = all;
+      }
+      lv[d] = shuffle(fresh).slice(0,2);
+      lv[d].forEach(x=>seen[id].push(qKey(x)));
+    });
+    setSeen(seen);
     [0,1].forEach(k=>[1,2,3].forEach(d=>{ const x=lv[d][k]; cells.push({pts:POINTS[d], q:x[1], a:x[2], img:x[3]||null, used:false}); }));
     return {id, cells};
   });
@@ -475,6 +329,7 @@ function renderBoard(){
 }
 
 function openQ(ci,i){
+  boardScroll = window.scrollY;
   const cell = S.board[ci].cells[i], c = cat(S.board[ci].id);
   cur = {ci, i, cell, team:S.turn, act:{}, phase:0, time:MAIN_T, max:MAIN_T, running:true, revealed:false};
   S.screen = "q"; save();
@@ -482,13 +337,15 @@ function openQ(ci,i){
   $("qCat").textContent = c.ic + " " + c.n;
   $("qPts").textContent = cell.pts + " نقطة";
   $("qText").textContent = cell.q;
-  const img = $("qImg");
+  const img = $("qImg"), wrap = $("qImgWrap");
+  wrap.style.height = ""; img.onload = null;
   if(cell.img){
-    const [type, code] = cell.img.split(":");
-    img.src = type==="F" ? FLAG(code) : MAP(code);
-    img.className = "qimg" + (type==="M" ? " map" : "");
-    img.style.display = "block";
-  } else { img.style.display="none"; img.removeAttribute("src"); }
+    const [type, code, crop] = cell.img.split(":");
+    img.src = imgUrl(type, code);
+    img.className = "qimg " + ({F:"flag", M:"map", C:"photo", L:"brand"}[type]||"");
+    if(type==="L" && crop){ img.onload = ()=>{ wrap.style.height = Math.round(img.offsetHeight*parseFloat(crop)) + "px"; }; }
+    wrap.style.display = "block";
+  } else { wrap.style.display="none"; img.removeAttribute("src"); }
   $("ans").style.display = "none";
   $("who").style.display = "none";
   $("revealBtn").style.display = "block";
@@ -576,7 +433,7 @@ function cancelQ(){
 function finishQ(){
   clearInterval(tick); cur = null; S.screen = "board"; save();
   if(S.board.every(c=>c.cells.every(x=>x.used))) return endGame(true);
-  renderBoard(); show("boardS");
+  renderBoard(); show("boardS", boardScroll);
 }
 function beep(){
   try{ const ac = new (window.AudioContext||window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain();
