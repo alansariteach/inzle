@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Inzle | تحدي الفريقين</title>
+<meta name="description" content="Inzle لعبة أسئلة جماعية مجانية: تحدي بين فريقين، 6 فئات و36 سؤال، أفلام ومسلسلات وكرة قدم وأعلام وخرائط وأنمي وسيارات.">
+<meta name="theme-color" content="#0d1026">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1026;--card:#171b3c;--card2:#232a5e;--gold:#ffc93c;--orange:#ff8a3c;--a:#2ec4b6;--b:#ff5d73;--txt:#f5f6ff;--mut:#9aa0c8;--ok:#2fbf71}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:Cairo,Tahoma,sans-serif;background:radial-gradient(circle at 50% -10%,#2b3190 0,var(--bg) 55%) fixed;color:var(--txt);min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+.screen{display:none;max-width:960px;margin:0 auto;padding:14px 12px 40px}
+.screen.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.logo{font-size:52px;font-weight:900;text-align:center;margin:8px 0 0;letter-spacing:3px;background:linear-gradient(90deg,var(--gold),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.2}
+.tag{text-align:center;color:var(--mut);margin:0 0 18px;font-size:15px}
+.panel{background:var(--card);border:1px solid #ffffff10;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 10px 30px #0007}
+.panel h3{margin:0 0 10px;font-size:18px}
+label{display:flex;align-items:center;gap:8px;font-weight:700;margin:10px 0 6px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+input[type=text]{width:100%;padding:13px 14px;border-radius:14px;border:2px solid #2f3678;background:#0e1130;color:#fff;font:inherit;font-size:17px;outline:none}
+input[type=text]:focus{border-color:var(--gold)}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:16px;font-weight:900;font-size:18px;background:linear-gradient(90deg,var(--gold),var(--orange));color:#201400;box-shadow:0 6px 18px #ff9f3c40}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.35;box-shadow:none}
+.btn.ghost{background:var(--card2);color:#fff;box-shadow:none}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.how li{margin:4px 0;color:#d6d9f5;font-size:14px;line-height:1.7}
+.pickhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.pickhead .who{font-weight:900;font-size:18px}
+.count{background:#0e1130;border-radius:20px;padding:4px 12px;font-weight:700}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:9px}
+.catc{position:relative;padding:12px 4px 10px;border-radius:16px;background:var(--card2);text-align:center;border:3px solid transparent;color:#fff;font-weight:700;font-size:14px;transition:.15s}
+.catc .ic{font-size:30px;display:block;margin-bottom:2px}
+.catc.selA{border-color:var(--a);background:#16404a}
+.catc.selB{border-color:var(--b);background:#4a1a2a}
+.catc.lock{opacity:.35}
+.catc .badge{position:absolute;top:-8px;left:-6px;font-size:11px;padding:1px 8px;border-radius:10px;color:#000;font-weight:900;max-width:90%;overflow:hidden;white-space:nowrap}
+.scorebar{position:sticky;top:0;z-index:5;display:flex;gap:8px;padding:8px 0 10px;background:linear-gradient(var(--bg) 75%,transparent)}
+.team{flex:1;min-width:0;border-radius:18px;padding:8px;text-align:center;background:var(--card);border:3px solid transparent;transition:.2s}
+.team.A{--c:var(--a)}.team.B{--c:var(--b)}
+.team.turn{border-color:var(--c);box-shadow:0 0 18px var(--c)}
+.team .nm{font-weight:900;font-size:15px;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team .sc{font-size:30px;font-weight:900;line-height:1.1}
+.adj{display:flex;gap:6px;justify-content:center;margin-top:4px}
+.adj button{width:40px;height:32px;border-radius:10px;border:0;background:#0e1130;color:#fff;font-size:18px;font-weight:900}
+.aids{display:flex;gap:4px;justify-content:center;margin-top:6px}
+.aid{font-size:17px;width:32px;height:28px;border-radius:9px;background:#0e1130;display:flex;align-items:center;justify-content:center}
+.aid.used{opacity:.2;filter:grayscale(1)}
+.turnline{text-align:center;font-weight:700;color:var(--gold);margin:0 0 10px}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bcard{background:var(--card);border-radius:18px;padding:10px;border:1px solid #ffffff10}
+.bcard .bh{text-align:center;font-weight:900;font-size:15px;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcard .bh span{font-size:22px;margin-left:4px;vertical-align:middle}
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.cell{border:0;border-radius:12px;padding:11px 0;font-size:17px;font-weight:900;color:#1d1300;background:linear-gradient(180deg,#ffd769,#ffb13c)}
+.cell.used{background:#0e1130;color:#3c4270;pointer-events:none}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.chip{background:var(--card2);border-radius:20px;padding:6px 14px;font-weight:700;font-size:14px}
+.chip.pts{background:linear-gradient(90deg,var(--gold),var(--orange));color:#201400;font-weight:900}
+.timerwrap{display:flex;flex-direction:column;align-items:center;margin:6px 0 10px}
+.timer{width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--tc,var(--gold)) calc(var(--p,1)*360deg),#262c63 0)}
+.timer b{width:74px;height:74px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:28px}
+.tturn{margin-top:6px;font-weight:900}
+.tctl{display:flex;gap:8px;margin-top:8px}
+.tctl button{border:0;border-radius:12px;background:var(--card2);color:#fff;padding:6px 14px;font-weight:700}
+.qtext{font-size:23px;font-weight:900;text-align:center;line-height:1.7;margin:4px 0 12px}
+.qimg{display:block;margin:0 auto 12px;max-width:100%;max-height:220px;border-radius:12px;background:#fff;padding:6px}
+.qimg.map{background:#e9ecff;padding:14px}
+.aidbar{display:flex;gap:8px;margin-bottom:12px}
+.aidbtn{flex:1;border:2px dashed #ffffff30;background:transparent;color:#fff;border-radius:14px;padding:8px 4px;font-weight:700;font-size:13px}
+.aidbtn.act{border-style:solid;border-color:var(--gold);background:#3a2f10}
+.aidbtn:disabled{opacity:.25}
+.answer{display:none;background:#0f3a26;border:2px solid var(--ok);border-radius:16px;padding:14px;text-align:center;font-size:22px;font-weight:900;margin-bottom:12px}
+.answer small{display:block;font-size:13px;color:#a6f0c6;font-weight:700}
+.who{display:none;gap:8px;flex-wrap:wrap}
+.who button{flex:1 1 45%;min-width:0;border:0;border-radius:14px;padding:14px 6px;font-weight:900;font-size:16px;color:#001;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .wa{background:var(--a)}.who .wb{background:var(--b)}
+.who .wn{flex-basis:100%;background:#3a3f6e;color:#fff}
+.back{margin-top:14px;background:none;border:0;color:var(--mut);font-weight:700;width:100%}
+.win{text-align:center;padding:20px 10px}
+.win .cup{font-size:80px}
+.win h2{font-size:30px;margin:6px 0}
+.final{display:flex;gap:10px;margin:16px 0}
+.final div{flex:1;background:var(--card);border-radius:16px;padding:12px;font-weight:900}
+.final b{display:block;font-size:34px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#000c;padding:10px 18px;border-radius:14px;font-weight:700;display:none;z-index:20;white-space:nowrap}
+@media (max-width:640px){
+  .board{grid-template-columns:1fr 1fr;gap:8px}
+  .cell{padding:10px 0;font-size:16px}
+  .qtext{font-size:20px}
+  .logo{font-size:46px}
+}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="home">
+  <h1 class="logo">INZLE</h1>
+  <p class="tag">تحدي الفريقين · ٦ فئات · ٣٦ سؤال · مجاني</p>
+  <div class="panel">
+    <label><span class="dot" style="background:var(--a)"></span>اسم الفريق الأول</label>
+    <input type="text" id="nA" maxlength="16" placeholder="مثلاً: الصقور">
+    <label><span class="dot" style="background:var(--b)"></span>اسم الفريق الثاني</label>
+    <input type="text" id="nB" maxlength="16" placeholder="مثلاً: النمور">
+  </div>
+  <button class="btn" onclick="goPick()">يلا نختار الفئات</button>
+  <div style="height:10px"></div>
+  <button class="btn ghost" id="resumeBtn" style="display:none" onclick="resume()">كمّل اللعبة السابقة</button>
+  <div class="panel how" style="margin-top:14px">
+    <h3>طريقة اللعب</h3>
+    <ul>
+      <li>كل فريق يختار ٣ فئات، فتصير اللوحة ٦ فئات و٣٦ سؤال.</li>
+      <li>الفريق اللي عليه الدور يختار سؤال ويجاوب خلال ٦٠ ثانية، وإذا ما عرف ياخذ الفريق الثاني فرصة ٣٠ ثانية.</li>
+      <li>المقدّم ما يشوف الجواب إلا لمن يضغط «اظهر الإجابة»، وبعدها يحدد مين جاوب صح.</li>
+      <li>المقدّم يقدر يزيد أو ينقص النقاط بأزرار + و −.</li>
+      <li>لكل فريق ٣ وسائل مساعدة، كل وحدة مرة وحدة: 🎯 جاوب جوابين · 🕳️ الحفرة (لو جاوبتوا صح تنخصم نفس النقاط من الخصم) · 📞 اتصال بصديق (+٣٠ ثانية).</li>
+    </ul>
+  </div>
+</section>
+
+<section class="screen" id="pick">
+  <h1 class="logo" style="font-size:34px">INZLE</h1>
+  <div class="panel">
+    <div class="pickhead"><div class="who" id="pickWho"></div><div class="count" id="pickCount">0/3</div></div>
+    <div class="cats" id="cats"></div>
+  </div>
+  <div class="row">
+    <button class="btn ghost" style="flex:.5" onclick="pickBack()">رجوع</button>
+    <button class="btn" id="pickNext" onclick="pickNext()" disabled>تأكيد</button>
+  </div>
+</section>
+
+<section class="screen" id="boardS">
+  <div class="scorebar" id="scorebar"></div>
+  <p class="turnline" id="turnline"></p>
+  <div class="board" id="board"></div>
+  <div style="height:14px"></div>
+  <div class="row">
+    <button class="btn ghost" onclick="endGame()">إنهاء اللعبة</button>
+    <button class="btn ghost" onclick="newGame()">لعبة جديدة</button>
+  </div>
+</section>
+
+<section class="screen" id="qS">
+  <div class="scorebar" id="scorebar2"></div>
+  <div class="qtop"><span class="chip" id="qCat"></span><span class="chip pts" id="qPts"></span></div>
+  <div class="timerwrap">
+    <div class="timer" id="timer"><b id="tNum">60</b></div>
+    <div class="tturn" id="tTurn"></div>
+    <div class="tctl"><button onclick="toggleTimer()" id="tPause">⏸ إيقاف</button><button onclick="nextChance()" id="tSteal">فرصة الفريق الثاني</button></div>
+  </div>
+  <div class="qtext" id="qText"></div>
+  <img class="qimg" id="qImg" alt="" style="display:none">
+  <div class="aidbar" id="aidbar"></div>
+  <button class="btn" id="revealBtn" onclick="reveal()">اظهر الإجابة</button>
+  <div class="answer" id="ans"></div>
+  <div class="who" id="who">
+    <button class="wa" id="wA" onclick="award(0)"></button>
+    <button class="wb" id="wB" onclick="award(1)"></button>
+    <button class="wn" onclick="award(-1)">❌ محد جاوب صح</button>
+  </div>
+  <button class="back" onclick="cancelQ()">↩ رجوع للوحة بدون احتساب</button>
+</section>
+
+<section class="screen" id="endS">
+  <div class="win">
+    <div class="cup">🏆</div>
+    <h2 id="winTxt"></h2>
+    <div class="final" id="final"></div>
+    <button class="btn" onclick="newGame(true)">لعبة جديدة</button>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const FLAG = c => "https://flagcdn.com/w320/" + c + ".png";
+const MAP  = c => "https://cdn.jsdelivr.net/gh/djaiss/mapsicon@master/all/" + c + "/vector.svg";
+
+// [المستوى 1=200 2=400 3=600, السؤال, الجواب, صورة اختيارية F:علم M:خريطة]
+const CATS = [
+ {id:"movies", n:"أفلام", ic:"🎬", q:[
+  [1,"ما اسم الأسد الصغير بطل فيلم The Lion King؟","سيمبا"],
+  [1,"ما اسم رجل الثلج المرح في فيلم Frozen؟","أولاف"],
+  [1,"في أي فيلم تغرق سفينة ضخمة من بطولة ليوناردو دي كابريو؟","تايتانيك Titanic"],
+  [2,"من الممثل الذي أدى دور الجوكر في فيلم The Dark Knight سنة 2008؟","هيث ليدجر"],
+  [2,"كم عدد أحجار الخلود التي جمعها ثانوس في أفلام Avengers؟","6 أحجار"],
+  [2,"من مخرج فيلم Inception؟","كريستوفر نولان"],
+  [3,"ما الفيلم الكوري الذي فاز بجائزة أوسكار أفضل فيلم عام 2020؟","Parasite (طفيلي)"],
+  [3,"في فيلم The Matrix، ما لون الحبة التي اختارها نيو؟","الحمراء"],
+  [3,"ما اسم العالم الذي تدور فيه أحداث فيلم Avatar؟","باندورا"]]},
+ {id:"series", n:"مسلسلات", ic:"📺", q:[
+  [1,"ما اسم المسلسل الإسباني عن سرقة دار سك العملة بأقنعة دالي؟","La Casa de Papel (البروفيسور)"],
+  [1,"في مسلسل Friends، في أي مدينة تعيش الشخصيات؟","نيويورك"],
+  [1,"مسلسل كويتي كوميدي شهير بطولة عبدالحسين عبدالرضا وسعد الفرج اسمه «درب ...»؟","درب الزلق"],
+  [2,"في مسلسل Breaking Bad، ما كانت مهنة والتر وايت في البداية؟","مدرس كيمياء"],
+  [2,"ما اسم المسلسل الكوري الذي يتنافس فيه المشاركون في ألعاب أطفال قاتلة؟","Squid Game (لعبة الحبار)"],
+  [2,"في Game of Thrones، ما اسم العائلة التي تربى فيها جون سنو؟","ستارك"],
+  [3,"في مسلسل Prison Break، ما اسم أخو مايكل اللي يحاول يهرّبه؟","لينكولن بوروز"],
+  [3,"مسلسل تركي تاريخي اسمه «قيامة ...»، أكمل الاسم","أرطغرل"],
+  [3,"من الممثل الذي أدى دور شيرلوك هولمز في مسلسل Sherlock البريطاني؟","بنديكت كمبرباتش"]]},
+ {id:"football", n:"كرة قدم", ic:"⚽", q:[
+  [1,"كم لاعب لكل فريق داخل الملعب؟","11 لاعب"],
+  [1,"أي منتخب فاز بكأس العالم 2022؟","الأرجنتين"],
+  [1,"في أي نادٍ إسباني لعب ميسي معظم مسيرته؟","برشلونة"],
+  [2,"في أي دولة أقيم كأس العالم 2022؟","قطر"],
+  [2,"ما النادي الأكثر فوزاً بدوري أبطال أوروبا؟","ريال مدريد"],
+  [2,"كم مرة فازت البرازيل بكأس العالم؟","5 مرات"],
+  [3,"في أي كأس عالم شارك منتخب الكويت؟","كأس العالم 1982 في إسبانيا"],
+  [3,"من الهداف التاريخي لكأس العالم؟","ميروسلاف كلوزه (16 هدف)"],
+  [3,"أي منتخب فاز بأول كأس عالم سنة 1930؟","الأوروغواي"]]},
+ {id:"flags", n:"أعلام", ic:"🚩", q:[
+  [1,"لمن هذا العلم؟","اليابان","F:jp"],
+  [1,"لمن هذا العلم؟","البرازيل","F:br"],
+  [1,"لمن هذا العلم؟","كندا","F:ca"],
+  [2,"لمن هذا العلم؟","كوريا الجنوبية","F:kr"],
+  [2,"لمن هذا العلم؟","المكسيك","F:mx"],
+  [2,"لمن هذا العلم؟","الأرجنتين","F:ar"],
+  [3,"لمن هذا العلم؟","نيبال","F:np"],
+  [3,"لمن هذا العلم؟","بوتان","F:bt"],
+  [3,"لمن هذا العلم؟","كازاخستان","F:kz"]]},
+ {id:"maps", n:"خرائط", ic:"🗺️", q:[
+  [1,"خريطة أي دولة هذي؟","إيطاليا","M:it"],
+  [1,"خريطة أي دولة هذي؟","السعودية","M:sa"],
+  [1,"خريطة أي دولة هذي؟","مصر","M:eg"],
+  [2,"خريطة أي دولة هذي؟","اليابان","M:jp"],
+  [2,"خريطة أي دولة هذي؟","تركيا","M:tr"],
+  [2,"خريطة أي دولة هذي؟","الهند","M:in"],
+  [3,"خريطة أي دولة هذي؟","تشيلي","M:cl"],
+  [3,"خريطة أي دولة هذي؟","سلطنة عُمان","M:om"],
+  [3,"خريطة أي دولة هذي؟","إيرلندا","M:ie"]]},
+ {id:"anime", n:"أنمي", ic:"🍥", q:[
+  [1,"ما اسم بطل أنمي ون بيس؟","مونكي دي لوفي"],
+  [1,"ما اسم المحقق اللي تحوّل لطفل صغير في الأنمي المشهور؟","كونان (شينيتشي كودو)"],
+  [1,"ما اسم بطل أنمي Dragon Ball؟","غوكو"],
+  [2,"في Attack on Titan، ما اسم البطل؟","إيرين ييغر"],
+  [2,"ما اسم «الكابتن ماجد» في النسخة اليابانية؟","تسوباسا أوزورا"],
+  [2,"في أي قرية يعيش ناروتو؟","قرية الورق (كونوها)"],
+  [3,"في Death Note، ما اسم الشينيغامي اللي أسقط الدفتر؟","ريوك"],
+  [3,"في Hunter x Hunter، ما اسم صديق غون اللي من عائلة قتلة؟","كيلوا"],
+  [3,"في Fullmetal Alchemist، ما اسم الأخ اللي روحه مربوطة بدرع؟","ألفونس إلريك"]]},
+ {id:"cars", n:"سيارات", ic:"🚗", q:[
+  [1,"أي شركة تصنع سيارة لاند كروزر؟","تويوتا"],
+  [1,"شعار أي شركة حصان أسود على خلفية صفراء؟","فيراري"],
+  [1,"من أي دولة شركة BMW؟","ألمانيا"],
+  [2,"شعار أي شركة ثور هائج؟","لامبورغيني"],
+  [2,"أي شركة تصنع سيارة باترول؟","نيسان"],
+  [2,"أي شركة سيارات كهربائية يرأسها إيلون ماسك؟","تسلا"],
+  [3,"في أي مدينة ألمانية مقر شركة بورشه؟","شتوتغارت"],
+  [3,"شنو معنى اختصار BMW؟","مصانع محركات بافاريا (Bayerische Motoren Werke)"],
+  [3,"أي شركة يابانية شعارها ٦ نجوم (عنقود الثريا)؟","سوبارو"]]},
+ {id:"general", n:"معلومات عامة", ic:"🧠", q:[
+  [1,"كم عدد قارات العالم؟","7"],
+  [1,"ما أكبر محيط في العالم؟","المحيط الهادئ"],
+  [1,"ما أسرع حيوان بري؟","الفهد"],
+  [2,"ما أطول نهر في العالم؟","النيل"],
+  [2,"كم عدد أسنان الإنسان البالغ؟","32 سن"],
+  [2,"ما العنصر الذي رمزه الكيميائي O؟","الأكسجين"],
+  [3,"ما أصغر دولة في العالم مساحةً؟","الفاتيكان"],
+  [3,"كم عدد عظام جسم الإنسان البالغ؟","206"],
+  [3,"ما المعدن اللي يكون سائل في درجة حرارة الغرفة؟","الزئبق"]]},
+ {id:"capitals", n:"عواصم", ic:"🏙️", q:[
+  [1,"ما عاصمة فرنسا؟","باريس"],
+  [1,"ما عاصمة مصر؟","القاهرة"],
+  [1,"ما عاصمة السعودية؟","الرياض"],
+  [2,"ما عاصمة تركيا؟","أنقرة"],
+  [2,"ما عاصمة أستراليا؟","كانبرا"],
+  [2,"ما عاصمة كندا؟","أوتاوا"],
+  [3,"ما عاصمة البرازيل؟","برازيليا"],
+  [3,"ما عاصمة نيوزيلندا؟","ويلنغتون"],
+  [3,"ما عاصمة كازاخستان؟","أستانا"]]},
+ {id:"kuwait", n:"الكويت", ic:"🏝️", q:[
+  [1,"ما عملة الكويت؟","الدينار الكويتي"],
+  [1,"في أي يوم العيد الوطني الكويتي؟","25 فبراير"],
+  [1,"ما اسم الأبراج الثلاثة الشهيرة على البحر؟","أبراج الكويت"],
+  [2,"في أي سنة استقلت الكويت؟","1961"],
+  [2,"في أي يوم عيد التحرير؟","26 فبراير"],
+  [2,"ما أعلى برج في الكويت؟","برج الحمراء"],
+  [3,"ما أكبر جزيرة في الكويت؟","بوبيان"],
+  [3,"أي جزيرة كويتية فيها آثار يونانية قديمة؟","فيلكا"],
+  [3,"في أي سنة صدر دستور الكويت؟","1962"]]},
+ {id:"games", n:"ألعاب فيديو", ic:"🎮", q:[
+  [1,"ما اسم السبّاك بطل ألعاب نينتندو؟","ماريو"],
+  [1,"ما اسم لعبة البناء بالمكعبات الشهيرة؟","ماينكرافت"],
+  [1,"ما اسم القنفذ الأزرق السريع؟","سونيك"],
+  [2,"أي شركة تصنع جهاز بلايستيشن؟","سوني"],
+  [2,"كم لاعب تقريباً في مباراة PUBG العادية؟","100 لاعب"],
+  [2,"ما اسم بطل سلسلة The Legend of Zelda؟","لينك"],
+  [3,"ما اسم المدينة الخيالية في لعبة GTA V؟","لوس سانتوس"],
+  [3,"ما اسم العملة الافتراضية في Fortnite؟","V-Bucks (في-باكس)"],
+  [3,"أي شركة تطور سلسلة FIFA / EA Sports FC؟","EA (إلكترونيك آرتس)"]]},
+ {id:"tech", n:"تكنولوجيا", ic:"💻", q:[
+  [1,"أي شركة تصنع الآيفون؟","أبل"],
+  [1,"من مؤسس مايكروسوفت المشهور؟","بيل غيتس"],
+  [1,"من مؤسس فيسبوك؟","مارك زوكربيرغ"],
+  [2,"ما اسم المساعد الصوتي في أجهزة أبل؟","سيري"],
+  [2,"كم بت في البايت الواحد؟","8"],
+  [2,"شنو معنى اختصار WWW؟","World Wide Web (الشبكة العالمية)"],
+  [3,"في أي سنة أُطلق أول آيفون؟","2007"],
+  [3,"شنو معنى اختصار CPU؟","وحدة المعالجة المركزية"],
+  [3,"لغة برمجة مشهورة اسمها نفس اسم ثعبان؟","بايثون Python"]]},
+ {id:"islam", n:"إسلاميات", ic:"🕌", q:[
+  [1,"كم عدد أركان الإسلام؟","5"],
+  [1,"ما أول سورة في المصحف؟","الفاتحة"],
+  [1,"من النبي اللي ابتلعه الحوت؟","يونس عليه السلام"],
+  [2,"كم عدد سور القرآن الكريم؟","114"],
+  [2,"ما أطول سورة في القرآن؟","البقرة"],
+  [2,"من أول مؤذن في الإسلام؟","بلال بن رباح"],
+  [3,"ما السورة الوحيدة التي لا تبدأ بالبسملة؟","التوبة"],
+  [3,"في أي سنة هجرية كانت غزوة بدر؟","السنة الثانية للهجرة"],
+  [3,"كم سنة تقريباً استمر نزول الوحي؟","23 سنة"]]},
+ {id:"animals", n:"حيوانات", ic:"🦁", q:[
+  [1,"ما أكبر حيوان على الأرض؟","الحوت الأزرق"],
+  [1,"أي حيوان يلقبونه «سفينة الصحراء»؟","الجمل"],
+  [1,"كم رجل للعنكبوت؟","8"],
+  [2,"أي حيوان عنده ٣ قلوب؟","الأخطبوط"],
+  [2,"ما أطول حيوان في العالم؟","الزرافة"],
+  [2,"ما الحيوان الثديي الوحيد اللي يطير؟","الخفاش"],
+  [3,"ما أسرع طائر في الانقضاض؟","الشاهين (الصقر الجوّال)"],
+  [3,"كم عدد أجزاء معدة البقرة؟","4"],
+  [3,"ما اسم صغير الحصان؟","المهر"]]},
+ {id:"food", n:"أكلات", ic:"🍔", q:[
+  [1,"أكلة يابانية من رز وسمك نيء؟","سوشي"],
+  [1,"أكلة إيطالية عجين وصلصة طماط وجبن مخبوزة؟","بيتزا"],
+  [1,"من أي دولة أكلة التاكو؟","المكسيك"],
+  [2,"ما المكوّن الأساسي في صلصة الغواكامولي؟","الأفوكادو"],
+  [2,"من أي دولة أكلة البايلا؟","إسبانيا"],
+  [2,"من أي دولة أكلة الكشري؟","مصر"],
+  [3,"ما أغلى بهار في العالم؟","الزعفران"],
+  [3,"أكلة كويتية من رز وسمك مقلي وصلصة اسمها «... سمك»؟","مطبق سمك"],
+  [3,"أكلة فيتنامية مشهورة عبارة عن شوربة نودلز؟","فو (Pho)"]]},
+ {id:"sports", n:"رياضات", ic:"🏅", q:[
+  [1,"كم حلقة في شعار الألعاب الأولمبية؟","5"],
+  [1,"كم نقطة تساوي الرمية من خلف القوس في كرة السلة؟","3 نقاط"],
+  [1,"في أي رياضة يشتهر محمد علي كلاي؟","الملاكمة"],
+  [2,"كم لاعب في فريق كرة السلة داخل الملعب؟","5"],
+  [2,"ما أشهر بطولة تنس تقام على العشب في لندن؟","ويمبلدون"],
+  [2,"من العدّاء الجامايكي صاحب الرقم القياسي في 100 متر؟","يوسين بولت"],
+  [3,"كم مدة الجولة الواحدة في ملاكمة المحترفين؟","3 دقائق"],
+  [3,"كم مسافة سباق الماراثون تقريباً؟","42 كيلومتر (42.195)"],
+  [3,"في أي مدينة أقيمت أولمبياد 2024؟","باريس"]]}
+];
+
+const POINTS = {1:200, 2:400, 3:600};
+const AIDS = {two:{ic:"🎯", n:"جاوب جوابين"}, hole:{ic:"🕳️", n:"الحفرة"}, call:{ic:"📞", n:"اتصال بصديق"}};
+const MAIN_T = 60, STEAL_T = 30;
+let S = null, cur = null, tick = null;
+const $ = id => document.getElementById(id);
+
+function fresh(){
+  return {names:["الفريق الأول","الفريق الثاني"], picks:[[],[]], step:0, board:[], scores:[0,0], turn:0,
+          aids:[{two:1,hole:1,call:1},{two:1,hole:1,call:1}], screen:"home"};
+}
+function save(){ try{ localStorage.setItem("inzle", JSON.stringify(S)); }catch(e){} }
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); window.scrollTo(0,0); }
+function toast(t){ const el=$("toast"); el.textContent=t; el.style.display="block"; clearTimeout(el._t); el._t=setTimeout(()=>el.style.display="none",1800); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+const cat = id => CATS.find(c=>c.id===id);
+
+function goPick(){
+  S = fresh();
+  S.names = [$("nA").value.trim()||"الفريق الأول", $("nB").value.trim()||"الفريق الثاني"];
+  S.screen = "pick"; save(); renderPick(); show("pick");
+}
+function resume(){
+  if(S.screen==="board" || S.screen==="q"){ S.screen="board"; renderBoard(); show("boardS"); }
+  else if(S.screen==="pick"){ renderPick(); show("pick"); }
+}
+
+function renderPick(){
+  const t = S.step, mine = S.picks[t], other = S.picks[1-t];
+  $("pickWho").innerHTML = "";
+  const sp = document.createElement("span");
+  sp.style.color = t===0 ? "var(--a)" : "var(--b)";
+  sp.textContent = S.names[t];
+  $("pickWho").append(sp, document.createTextNode(" يختار ٣ فئات"));
+  $("pickCount").textContent = mine.length + "/3";
+  $("pickNext").disabled = mine.length !== 3;
+  $("pickNext").textContent = t===0 ? "تأكيد ← الفريق الثاني" : "ابدأ التحدي 🔥";
+  const box = $("cats"); box.innerHTML = "";
+  CATS.forEach(c=>{
+    const b = document.createElement("button");
+    b.className = "catc";
+    const inA = S.picks[0].includes(c.id), inB = S.picks[1].includes(c.id);
+    if(inA) b.classList.add("selA");
+    if(inB) b.classList.add("selB");
+    if(other.includes(c.id)) b.classList.add("lock");
+    b.innerHTML = '<span class="ic"></span><span class="nm"></span>';
+    b.querySelector(".ic").textContent = c.ic;
+    b.querySelector(".nm").textContent = c.n;
+    if(inA||inB){
+      const bd = document.createElement("span"); bd.className="badge";
+      bd.style.background = inA ? "var(--a)" : "var(--b)";
+      bd.textContent = S.names[inA?0:1]; b.appendChild(bd);
+    }
+    b.onclick = ()=>{
+      if(other.includes(c.id)) return toast("هذي الفئة اختارها الفريق الثاني");
+      const i = mine.indexOf(c.id);
+      if(i>=0) mine.splice(i,1);
+      else if(mine.length<3) mine.push(c.id);
+      else return toast("اخترتوا ٣ فئات، شيلوا وحدة أول");
+      save(); renderPick();
+    };
+    box.appendChild(b);
+  });
+}
+function pickBack(){
+  if(S.step===1){ S.step=0; save(); renderPick(); }
+  else { S.screen="home"; save(); show("home"); }
+}
+function pickNext(){
+  if(S.step===0){ S.step=1; save(); renderPick(); window.scrollTo(0,0); return; }
+  buildBoard(); S.screen="board"; save(); renderBoard(); show("boardS");
+}
+function buildBoard(){
+  const order = [S.picks[0][0],S.picks[1][0],S.picks[0][1],S.picks[1][1],S.picks[0][2],S.picks[1][2]];
+  S.board = order.map(id=>{
+    const c = cat(id), cells = [], lv = {};
+    [1,2,3].forEach(d=> lv[d] = shuffle(c.q.filter(x=>x[0]===d)).slice(0,2));
+    [0,1].forEach(k=>[1,2,3].forEach(d=>{ const x=lv[d][k]; cells.push({pts:POINTS[d], q:x[1], a:x[2], img:x[3]||null, used:false}); }));
+    return {id, cells};
+  });
+}
+
+function renderScore(el){
+  el.innerHTML = "";
+  [0,1].forEach(t=>{
+    const d = document.createElement("div");
+    d.className = "team " + (t===0?"A":"B") + (S.turn===t?" turn":"");
+    d.innerHTML = '<div class="nm"></div><div class="sc"></div><div class="adj"><button>−</button><button>+</button></div><div class="aids"></div>';
+    d.querySelector(".nm").textContent = S.names[t];
+    d.querySelector(".sc").textContent = S.scores[t];
+    const [minus, plus] = d.querySelectorAll(".adj button");
+    minus.onclick = ()=>adjust(t,-100); plus.onclick = ()=>adjust(t,100);
+    const ab = d.querySelector(".aids");
+    Object.keys(AIDS).forEach(k=>{
+      const s = document.createElement("span");
+      s.className = "aid" + (S.aids[t][k] ? "" : " used");
+      s.title = AIDS[k].n; s.textContent = AIDS[k].ic; ab.appendChild(s);
+    });
+    el.appendChild(d);
+  });
+}
+function adjust(t,v){ S.scores[t]+=v; save(); refreshScores(); toast((v>0?"+":"")+v+" لـ "+S.names[t]); }
+function refreshScores(){ renderScore($("scorebar")); renderScore($("scorebar2")); }
+
+function renderBoard(){
+  refreshScores();
+  $("turnline").textContent = "🎯 الدور على: " + S.names[S.turn] + " — اختاروا سؤال";
+  const b = $("board"); b.innerHTML = "";
+  S.board.forEach((col,ci)=>{
+    const c = cat(col.id);
+    const card = document.createElement("div"); card.className="bcard";
+    card.innerHTML = '<div class="bh"><span></span><b></b></div><div class="cells"></div>';
+    card.querySelector(".bh span").textContent = c.ic;
+    card.querySelector(".bh b").textContent = c.n;
+    const cells = card.querySelector(".cells");
+    for(let r=0;r<3;r++) [r, r+3].forEach(i=>{
+      const cell = col.cells[i];
+      const btn = document.createElement("button");
+      btn.className = "cell" + (cell.used?" used":"");
+      btn.textContent = cell.pts;
+      btn.onclick = ()=>openQ(ci,i);
+      cells.appendChild(btn);
+    });
+    b.appendChild(card);
+  });
+}
+
+function openQ(ci,i){
+  const cell = S.board[ci].cells[i], c = cat(S.board[ci].id);
+  cur = {ci, i, cell, team:S.turn, act:{}, phase:0, time:MAIN_T, max:MAIN_T, running:true, revealed:false};
+  S.screen = "q"; save();
+  refreshScores();
+  $("qCat").textContent = c.ic + " " + c.n;
+  $("qPts").textContent = cell.pts + " نقطة";
+  $("qText").textContent = cell.q;
+  const img = $("qImg");
+  if(cell.img){
+    const [type, code] = cell.img.split(":");
+    img.src = type==="F" ? FLAG(code) : MAP(code);
+    img.className = "qimg" + (type==="M" ? " map" : "");
+    img.style.display = "block";
+  } else { img.style.display="none"; img.removeAttribute("src"); }
+  $("ans").style.display = "none";
+  $("who").style.display = "none";
+  $("revealBtn").style.display = "block";
+  $("wA").textContent = "✅ " + S.names[0];
+  $("wB").textContent = "✅ " + S.names[1];
+  $("tSteal").style.display = "";
+  renderAids(); startTimer(); show("qS");
+}
+function renderAids(){
+  const bar = $("aidbar"); bar.innerHTML = "";
+  const t = cur.team;
+  Object.keys(AIDS).forEach(k=>{
+    const b = document.createElement("button");
+    b.className = "aidbtn" + (cur.act[k] ? " act" : "");
+    b.textContent = AIDS[k].ic + " " + AIDS[k].n;
+    b.disabled = !cur.act[k] && (!S.aids[t][k] || cur.revealed || cur.phase===1);
+    b.onclick = ()=>{
+      if(cur.act[k]) return;
+      if(!confirm("تستخدمون «" + AIDS[k].n + "» لـ " + S.names[t] + "؟ ما تقدرون تستخدمونها مرة ثانية.")) return;
+      S.aids[t][k] = 0; cur.act[k] = true;
+      if(k==="call"){ cur.time += 30; cur.max += 30; drawTimer(); toast("📞 +٣٠ ثانية"); }
+      if(k==="two") toast("🎯 يقدرون يجاوبون جوابين");
+      if(k==="hole") toast("🕳️ لو جاوبوا صح تنخصم النقاط من الخصم");
+      save(); renderAids(); refreshScores();
+    };
+    bar.appendChild(b);
+  });
+}
+function startTimer(){
+  clearInterval(tick); cur.running = true; $("tPause").textContent = "⏸ إيقاف"; drawTimer();
+  tick = setInterval(()=>{
+    if(!cur || !cur.running) return;
+    cur.time--; drawTimer();
+    if(cur.time<=0){
+      if(cur.phase===0){ beep(); nextChance(); }
+      else { cur.running=false; clearInterval(tick); beep(); toast("⏰ انتهى الوقت"); }
+    }
+  },1000);
+}
+function drawTimer(){
+  const t = Math.max(0,cur.time);
+  $("tNum").textContent = t;
+  $("timer").style.setProperty("--p", cur.max ? t/cur.max : 0);
+  const who = cur.phase===0 ? cur.team : 1-cur.team;
+  $("timer").style.setProperty("--tc", t<=10 ? "#ff4d4d" : (who===0?"var(--a)":"var(--b)"));
+  $("tTurn").textContent = (cur.phase===0 ? "يجاوب: " : "فرصة: ") + S.names[who];
+  $("tTurn").style.color = who===0 ? "var(--a)" : "var(--b)";
+}
+function nextChance(){
+  if(!cur || cur.phase===1 || cur.revealed) return;
+  cur.phase = 1; cur.time = STEAL_T; cur.max = STEAL_T;
+  $("tSteal").style.display = "none";
+  toast("الفرصة لـ " + S.names[1-cur.team]); renderAids(); startTimer();
+}
+function toggleTimer(){
+  if(!cur) return;
+  cur.running = !cur.running;
+  $("tPause").textContent = cur.running ? "⏸ إيقاف" : "▶ تشغيل";
+}
+function reveal(){
+  cur.revealed = true; cur.running = false; clearInterval(tick);
+  const a = $("ans"); a.innerHTML = "<small>الإجابة</small>";
+  a.appendChild(document.createTextNode(cur.cell.a));
+  a.style.display = "block";
+  $("revealBtn").style.display = "none";
+  $("tSteal").style.display = "none";
+  $("who").style.display = "flex";
+  renderAids();
+}
+function award(t){
+  const pts = cur.cell.pts;
+  if(t>=0){
+    S.scores[t] += pts;
+    if(cur.act.hole && t===cur.team){ S.scores[1-t] -= pts; toast("🕳️ الحفرة! −" + pts + " من " + S.names[1-t]); }
+    else toast("+" + pts + " لـ " + S.names[t]);
+  }
+  cur.cell.used = true;
+  S.turn = 1 - cur.team;
+  finishQ();
+}
+function cancelQ(){
+  if(!confirm("ترجع للوحة؟ السؤال بيبقى متاح.")) return;
+  finishQ();
+}
+function finishQ(){
+  clearInterval(tick); cur = null; S.screen = "board"; save();
+  if(S.board.every(c=>c.cells.every(x=>x.used))) return endGame(true);
+  renderBoard(); show("boardS");
+}
+function beep(){
+  try{ const ac = new (window.AudioContext||window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination); o.frequency.value = 660; g.gain.value = .15; o.start(); o.stop(ac.currentTime + .35);}catch(e){}
+}
+
+function endGame(auto){
+  if(auto!==true && !confirm("تنهون اللعبة وتشوفون النتيجة؟")) return;
+  const [a,b] = S.scores;
+  $("winTxt").textContent = a===b ? "تعادل! 🤝" : "الفائز: " + S.names[a>b?0:1];
+  const f = $("final"); f.innerHTML = "";
+  [0,1].forEach(t=>{ const d=document.createElement("div"); d.style.color = t===0?"var(--a)":"var(--b)";
+    d.textContent = S.names[t]; const s=document.createElement("b"); s.style.color="#fff"; s.textContent=S.scores[t]; d.appendChild(s); f.appendChild(d); });
+  S.screen = "end"; save(); show("endS");
+}
+function newGame(force){
+  if(force!==true && S && S.screen!=="end" && S.screen!=="home" && !confirm("تبدون لعبة جديدة؟ اللعبة الحالية بتنحذف.")) return;
+  localStorage.removeItem("inzle"); S = fresh();
+  $("nA").value = ""; $("nB").value = "";
+  $("resumeBtn").style.display = "none"; show("home");
+}
+
+(function init(){
+  try{ S = JSON.parse(localStorage.getItem("inzle")); }catch(e){ S = null; }
+  if(S && ["pick","board","q"].includes(S.screen)){
+    $("resumeBtn").style.display = "block";
+    $("nA").value = S.names[0]; $("nB").value = S.names[1];
+  } else S = fresh();
+})();
+</script>
+</body>
+</html>
