@@ -23,6 +23,13 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation;-webkit-user
 .screen.on{display:block;animation:fade .25s}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
 .logo{font-size:52px;font-weight:900;text-align:center;margin:8px 0 0;letter-spacing:3px;background:linear-gradient(90deg,var(--gold),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.2}
+.wm{display:flex;justify-content:center;gap:2px;background:none;color:inherit;margin:14px 0 4px;font-family:"Arial Black",Cairo,sans-serif;font-size:58px;direction:ltr}
+.wm span{display:inline-block;color:transparent;background:linear-gradient(180deg,#fff3b0,#ffd769 35%,#ff8a3c);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:3px #0d1026;paint-order:stroke fill;filter:drop-shadow(0 4px 0 #8a3d0a) drop-shadow(0 8px 6px #0008);animation:wdrop .9s cubic-bezier(.3,1.6,.5,1) both,wfloat 2.4s ease-in-out infinite}
+.wm span:nth-child(1){--r:-8deg;animation-delay:0s,1.4s}.wm span:nth-child(2){--r:5deg;animation-delay:.1s,1.55s}
+.wm span:nth-child(3){--r:-4deg;animation-delay:.2s,1.7s;background:linear-gradient(180deg,#fff,#7ff0e6 40%,#ff5d73);-webkit-background-clip:text;background-clip:text}
+.wm span:nth-child(4){--r:6deg;animation-delay:.3s,1.85s}.wm span:nth-child(5){--r:-6deg;animation-delay:.4s,2s}
+@keyframes wdrop{0%{transform:translateY(-160px) scale(.6);opacity:0}60%{opacity:1}100%{transform:rotate(var(--r))}}
+@keyframes wfloat{0%,100%{transform:rotate(var(--r)) translateY(0)}50%{transform:rotate(calc(var(--r)*-1)) translateY(-6px)}}
 .tag{text-align:center;color:var(--mut);margin:0 0 18px;font-size:15px}
 .panel{background:var(--card);border:1px solid #ffffff10;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 10px 30px #0007}
 .panel h3{margin:0 0 10px;font-size:18px}
@@ -118,7 +125,7 @@ input[type=text]:focus{border-color:var(--gold)}
 <body>
 
 <section class="screen on" id="home">
-  <h1 class="logo">INZLE</h1>
+  <h1 class="logo wm" aria-label="INZLE"><span>I</span><span>N</span><span>Z</span><span>L</span><span>E</span></h1>
   <p class="tag">تحدي الفريقين · ٦ فئات · ٣٦ سؤال · مجاني</p>
   <div class="panel">
     <label><span class="dot" style="background:var(--a)"></span>اسم الفريق الأول</label>
