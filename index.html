@@ -87,7 +87,11 @@ input[type=text]:focus{border-color:var(--gold)}
 .answer small{display:block;font-size:13px;color:#a6f0c6;font-weight:700}
 .who{display:none;gap:8px;flex-wrap:wrap}
 .who button{flex:1 1 45%;min-width:0;border:0;border-radius:14px;padding:14px 6px;font-weight:900;font-size:16px;color:#001;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.who .wa{background:var(--a)}.who .wb{background:var(--b)}
+.who .wa,.who .wb{background:#2a2f63;color:#fff;border:3px solid transparent}
+.who .wa.on{background:var(--a);color:#001}.who .wb.on{background:var(--b);color:#001}
+.who .wok{flex-basis:100%;background:linear-gradient(90deg,var(--gold),var(--orange));color:#201400}
+.whohint{flex-basis:100%;text-align:center;color:var(--mut);font-size:13px;font-weight:700}
+.qimg.brand{transition:transform .4s}
 .who .wn{flex-basis:100%;background:#3a3f6e;color:#fff}
 .back{margin-top:14px;background:none;border:0;color:var(--mut);font-weight:700;width:100%}
 .win{text-align:center;padding:20px 10px}
@@ -169,9 +173,10 @@ input[type=text]:focus{border-color:var(--gold)}
   <button class="btn" id="revealBtn" onclick="reveal()">اظهر الإجابة</button>
   <div class="answer" id="ans"></div>
   <div class="who" id="who">
-    <button class="wa" id="wA" onclick="award(0)"></button>
-    <button class="wb" id="wB" onclick="award(1)"></button>
-    <button class="wn" onclick="award(-1)">❌ محد جاوب صح</button>
+    <div class="whohint">اختار الفريق اللي جاوب صح (تقدر تختار الاثنين)</div>
+    <button class="wa" id="wA" onclick="markWin(0)"></button>
+    <button class="wb" id="wB" onclick="markWin(1)"></button>
+    <button class="wok" id="wOk" onclick="award()">احسب النقاط ✔</button>
   </div>
   <button class="back" onclick="cancelQ()">↩ رجوع للوحة بدون احتساب</button>
 </section>
@@ -191,7 +196,7 @@ input[type=text]:focus{border-color:var(--gold)}
 window.addEventListener("error", e=>{ const b=document.getElementById("errbox"); b.style.display="block"; b.textContent="خطأ: "+e.message+" @"+(e.lineno||""); });
 </script>
 
-<script src="questions.js?v=4"></script>
+<script src="questions.js?v=5"></script>
 <script>
 const POINTS = {1:200, 2:400, 3:600};
 const AIDS = {two:{ic:"🎯", n:"جاوب جوابين"}, hole:{ic:"🕳️", n:"الحفرة"}, call:{ic:"📞", n:"اتصال بصديق"}};
@@ -337,7 +342,7 @@ function renderBoard(){
 function openQ(ci,i){
   boardScroll = window.scrollY;
   const cell = S.board[ci].cells[i], c = cat(S.board[ci].id);
-  cur = {ci, i, cell, team:S.turn, act:{}, phase:0, time:MAIN_T, max:MAIN_T, running:true, revealed:false};
+  cur = {ci, i, cell, team:S.turn, win:[false,false], act:{}, phase:0, time:MAIN_T, max:MAIN_T, running:true, revealed:false};
   S.screen = "q"; save();
   refreshScores();
   $("qCat").textContent = c.ic + " " + c.n;
@@ -349,14 +354,19 @@ function openQ(ci,i){
     const [type, code, crop] = cell.img.split(":");
     img.src = imgUrl(type, code);
     img.className = "qimg " + ({F:"flag", M:"map", C:"photo", L:"brand"}[type]||"");
-    if(type==="L" && crop){ img.onload = ()=>{ wrap.style.height = Math.round(img.offsetHeight*parseFloat(crop)) + "px"; }; }
+    img.style.transform = "";
+    if(type==="L"){ // تلميح: جزء مكبّر من الشعار، يزيد التكبير مع الصعوبة
+      const z = {200:2.4, 400:3.2, 600:4.2}[cell.pts] || 3, cy = (parseFloat(crop)||.6)*45;
+      img.style.transformOrigin = (25 + Math.random()*50).toFixed(0) + "% " + cy.toFixed(0) + "%";
+      img.style.transform = "scale(" + z + ")";
+      img.onload = ()=>{ wrap.style.height = Math.round(img.offsetHeight*(parseFloat(crop)||1)) + "px"; };
+    }
     wrap.style.display = "block";
   } else { wrap.style.display="none"; img.removeAttribute("src"); }
   $("ans").style.display = "none";
   $("who").style.display = "none";
   $("revealBtn").style.display = "block";
-  $("wA").textContent = "✅ " + S.names[0];
-  $("wB").textContent = "✅ " + S.names[1];
+
   $("tSteal").style.display = "";
   renderAids(); startTimer(); show("qS");
 }
@@ -419,16 +429,25 @@ function reveal(){
   $("revealBtn").style.display = "none";
   $("tSteal").style.display = "none";
   $("who").style.display = "flex";
+  drawWin();
+  if(cur.cell.img && cur.cell.img[0]==="L") $("qImg").style.transform = "none";
   renderAids();
 }
-function award(t){
+function markWin(t){
   if(!cur) return;
-  const pts = cur.cell.pts;
-  if(t>=0){
-    S.scores[t] += pts;
-    if(cur.act.hole && t===cur.team){ S.scores[1-t] -= pts; toast("🕳️ الحفرة! −" + pts + " من " + S.names[1-t]); }
-    else toast("+" + pts + " لـ " + S.names[t]);
-  }
+  cur.win[t] = !cur.win[t];
+  drawWin();
+}
+function drawWin(){
+  [0,1].forEach(t=>{ const b=$(t?"wB":"wA"); b.classList.toggle("on", cur.win[t]); b.textContent=(cur.win[t]?"✅ ":"⬜ ")+S.names[t]+(cur.win[t]?"  +"+cur.cell.pts:""); });
+  $("wOk").textContent = (cur.win[0]||cur.win[1]) ? "احسب النقاط ✔" : "❌ محد جاوب صح — كمّل";
+}
+function award(){
+  if(!cur) return;
+  const pts = cur.cell.pts, msg=[];
+  [0,1].forEach(t=>{ if(cur.win[t]){ S.scores[t] += pts; msg.push("+"+pts+" "+S.names[t]); } });
+  if(cur.act.hole && cur.win[cur.team] && !cur.win[1-cur.team]){ S.scores[1-cur.team] -= pts; msg.push("🕳️ −"+pts+" "+S.names[1-cur.team]); }
+  toast(msg.length ? msg.join(" · ") : "محد جاوب صح");
   cur.cell.used = true;
   S.turn = 1 - cur.team;
   finishQ();
