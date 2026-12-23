@@ -18,6 +18,9 @@ html,body{margin:0}
 body{font-family:Cairo,Tahoma,sans-serif;background:radial-gradient(circle at 50% -10%,#2b3190 0,var(--bg) 55%) fixed;color:var(--txt);min-height:100vh}
 button{font-family:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #qS .scorebar{position:static}
+#qS.on{display:flex;flex-direction:column}
+.qside,.qmain,.tinfo{display:contents}
+#qS .scorebar{order:0}#qS .qtop{order:1}#qS .timerwrap{order:2}#qS .qtext{order:3}#qS .qimgwrap{order:4}#qS .choices{order:5}#qS .aidbar{order:6}#qS #revealBtn{order:7}#qS .answer{order:8}#qS .who{order:9}#qS .back{order:10}
 .errbox{position:fixed;top:0;left:0;right:0;background:#b00020;color:#fff;font:13px monospace;padding:8px;z-index:99;display:none;direction:ltr}
 .screen{display:none;max-width:960px;margin:0 auto;padding:14px 12px 40px}
 .screen.on{display:block;animation:fade .25s}
@@ -165,6 +168,53 @@ input[type=text]{background:var(--soft);border-color:var(--line);color:var(--txt
 .toast{color:#fff}
 .final b{color:var(--txt)!important}
 .wm span{filter:drop-shadow(0 4px 0 #b4570f) drop-shadow(0 6px 6px #0003)}
+/* ===== وضع التلفزيون / الشاشة العرضية: كل شي يبين بدون تمرير ===== */
+@media (orientation:landscape) and (min-width:820px){
+  #boardS.on,#qS.on{height:100vh;height:100dvh;overflow:hidden;max-width:none;padding:1.2vh 2vw}
+  #boardS.on{display:flex;flex-direction:column}
+  #boardS .scorebar,#qS .scorebar{position:static;padding:0 0 1vh;background:none}
+  .team{padding:.6vh 8px}.team .sc{font-size:max(22px,4.6vh)}.team .nm{font-size:max(14px,2.4vh)}
+  .adj button{height:max(30px,4.4vh);width:max(44px,6vh);font-size:max(16px,2.4vh)}
+  .aid{height:max(22px,3vh);width:max(28px,3.6vh);font-size:max(14px,2vh)}
+  .turnline{margin:0 0 1vh;font-size:max(14px,2.4vh)}
+  #boardS .board{flex:1;min-height:0;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:1.4vh 1.2vw}
+  #boardS .bcard{display:flex;flex-direction:column;min-height:0;padding:1vh}
+  #boardS .bcard .bh{font-size:max(14px,2.6vh);margin-bottom:.8vh}
+  #boardS .cells{flex:1;min-height:0;grid-auto-rows:1fr;gap:.8vh}
+  #boardS .cell{padding:0;font-size:max(15px,3.4vh)}
+  #boardS>div[style]{height:1.2vh!important}
+  #boardS .row .btn{padding:max(8px,1.4vh);font-size:max(14px,2.2vh)}
+  #qS.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,31%);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"sc sc" "main side";column-gap:2.4vw}
+  #qS .scorebar{grid-area:sc}
+  #qS .qside{grid-area:side;display:flex;flex-direction:column;gap:1vh;min-height:0;overflow:auto}
+  #qS .qmain{grid-area:main;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;gap:1.6vh}
+  #boardS .team,#qS .team{display:flex;align-items:center;justify-content:center;gap:1.2vw;padding:.4vh 10px}
+  #boardS .team .nm,#qS .team .nm{max-width:32%}#boardS .team .adj,#boardS .team .aids,#qS .team .adj,#qS .team .aids{margin:0}
+  #boardS .team .sc,#qS .team .sc{font-size:max(22px,4.4vh)}
+  #qS .qtop,#qS .timerwrap,#qS .aidbar,#qS .answer,#qS #revealBtn{margin:0}
+  #qS .timerwrap{flex-direction:row;justify-content:center;gap:1.4vw}
+  #qS .tinfo{display:flex;flex-direction:column;align-items:center}
+  #qS .timer{width:max(64px,12vh);height:max(64px,12vh);flex:none}
+  #qS .timer b{width:calc(max(64px,12vh) - 16px);height:calc(max(64px,12vh) - 16px);font-size:max(20px,4.4vh)}
+  #qS .tturn{font-size:max(14px,2.3vh);margin:0}
+  #qS .tctl{margin-top:.6vh}
+  #qS .aidbtn{padding:.8vh 4px;font-size:max(12px,1.9vh)}
+  #qS #revealBtn{padding:max(10px,1.8vh);font-size:max(16px,2.6vh)}
+  #qS .answer{padding:1.2vh;font-size:max(18px,3.4vh)}
+  #qS .who{gap:.8vh}#qS .who button{padding:max(9px,1.6vh) 6px;font-size:max(14px,2.3vh)}
+  #qS .back{margin:0;font-size:max(13px,2vh)}
+  #qS .chip{font-size:max(14px,2.3vh);padding:.6vh 1.2vw}
+  #qS .tctl button{font-size:max(13px,2vh);padding:.6vh 1vw}
+  #qS .whohint{font-size:max(12px,1.8vh)}
+  #qS .qtext{font-size:max(22px,5vh);line-height:1.45;margin:0}
+  #qS .qimgwrap{margin:0;flex:none}
+  #qS .qimg{max-height:54vh;max-width:min(100%,62vw)}
+  #qS .qimg.brand{width:auto;height:42vh;max-height:42vh}
+  #qS .choices{width:100%;margin:0;grid-template-columns:repeat(5,1fr)}
+  #qS .choices span{font-size:max(13px,2.2vh);padding:1vh 4px}
+  #qS:has(.choices[style*="grid"]) .qimg{max-height:36vh}
+  #qS:has(.choices[style*="grid"]) .qimg.brand{height:30vh}
+}
 </style>
 </head>
 <body>
@@ -232,15 +282,13 @@ input[type=text]{background:var(--soft);border-color:var(--line);color:var(--txt
 
 <section class="screen" id="qS">
   <div class="scorebar" id="scorebar2"></div>
+  <div class="qside">
   <div class="qtop"><span class="chip" id="qCat"></span><span class="chip pts" id="qPts"></span></div>
   <div class="timerwrap">
     <div class="timer" id="timer"><b id="tNum">60</b></div>
-    <div class="tturn" id="tTurn"></div>
-    <div class="tctl"><button onclick="toggleTimer()" id="tPause"></button><button onclick="nextChance()" id="tSteal" data-t="steal"></button></div>
+    <div class="tinfo"><div class="tturn" id="tTurn"></div>
+    <div class="tctl"><button onclick="toggleTimer()" id="tPause"></button><button onclick="nextChance()" id="tSteal" data-t="steal"></button></div></div>
   </div>
-  <div class="qtext" id="qText"></div>
-  <div class="qimgwrap" id="qImgWrap" style="display:none"><img class="qimg" id="qImg" alt=""></div>
-  <div class="choices" id="choices"></div>
   <div class="aidbar" id="aidbar"></div>
   <button class="btn" id="revealBtn" onclick="reveal()" data-t="reveal"></button>
   <div class="answer" id="ans"></div>
@@ -251,6 +299,12 @@ input[type=text]{background:var(--soft);border-color:var(--line);color:var(--txt
     <button class="wok" id="wOk" onclick="award()"></button>
   </div>
   <button class="back" onclick="cancelQ()" data-t="cancel"></button>
+  </div>
+  <div class="qmain">
+  <div class="qtext" id="qText"></div>
+  <div class="qimgwrap" id="qImgWrap" style="display:none"><img class="qimg" id="qImg" alt=""></div>
+  <div class="choices" id="choices"></div>
+  </div>
 </section>
 
 <section class="screen" id="endS">
@@ -269,7 +323,7 @@ input[type=text]{background:var(--soft);border-color:var(--line);color:var(--txt
 window.addEventListener("error", e=>{ const b=document.getElementById("errbox"); b.style.display="block"; b.textContent="Error: "+e.message+" @"+(e.lineno||""); });
 </script>
 
-<script src="questions.js?v=8"></script>
+<script src="questions.js?v=9"></script>
 <script>
 const POINTS = {1:200, 2:400, 3:600};
 const AIDS = {ten:{ic:"🔟"}, time:{ic:"⏱️"}, hole:{ic:"🕳️"}};
