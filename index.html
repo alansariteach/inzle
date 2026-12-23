@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Inzle | تحدي الفريقين</title>
 <meta name="description" content="Inzle لعبة أسئلة جماعية مجانية: تحدي بين فريقين، 6 فئات و36 سؤال، أفلام ومسلسلات وكرة قدم وأعلام وخرائط وأنمي وسيارات.">
-<meta name="theme-color" content="#0d1026">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta property="og:image" content="https://alansariteach.github.io/inzle/logo.png">
@@ -129,6 +129,42 @@ input[type=text]:focus{border-color:var(--gold)}
   .qtext{font-size:20px}
   .logo{font-size:46px}
 }
+/* ===== ثيم أبيض ===== */
+:root{--bg:#ffffff;--card:#ffffff;--card2:#f1f3fb;--a:#13a89b;--b:#f0435f;--txt:#1b1e3a;--mut:#6b7095;--ok:#1f9d5c;--line:#e4e7f2;--soft:#f5f6fb}
+body{background:#ffffff}
+.panel,.bcard,.team,.final div{border:1px solid var(--line);box-shadow:0 6px 20px #1b1e3a12}
+.panel{box-shadow:0 8px 24px #1b1e3a14}
+.langbtn{background:#fff;color:var(--txt);border-color:var(--line)}
+input[type=text]{background:var(--soft);border-color:var(--line);color:var(--txt)}
+.btn.ghost,.tctl button{background:var(--card2);color:var(--txt)}
+.how li{color:#3d4166}
+.count,.adj button,.aid{background:var(--card2);color:var(--txt)}
+.catc{background:var(--card2);color:var(--txt);border-color:transparent}
+.catc.selA{background:#e3f7f5;border-color:var(--a)}
+.catc.selB{background:#fde8ec;border-color:var(--b)}
+.catc .badge{color:#fff}
+.team.turn{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent),0 6px 20px #1b1e3a12}
+.turnline{color:#d97706}
+.cell.used{background:#eef0f7;color:#b9bdd3}
+.chip{background:var(--card2);color:var(--txt)}
+.timer{background:conic-gradient(var(--tc,var(--gold)) calc(var(--p,1)*360deg),#e8eaf4 0)}
+.timer b{background:#fff}
+.qimgwrap{border:1px solid var(--line)}
+.contact a{background:var(--card2);color:var(--txt)}
+.contact a small{color:var(--mut)}
+.credit{color:#9094b4}
+.choices span{background:var(--card2);color:var(--txt)}
+.choices span.ok{background:var(--ok);color:#fff}
+.aidbtn{border-color:#c9cde3;color:var(--txt)}
+.aidbtn.act{background:#fff4d6;border-color:#f0a500}
+.answer{background:#e9f8f0;color:#14532d}
+.answer small{color:#1f9d5c}
+.who .wa,.who .wb{background:var(--card2);color:var(--txt);border:2px solid var(--line)}
+.who .wa.on,.who .wb.on{color:#fff}
+.scorebar{background:linear-gradient(#fff 80%,transparent)}
+.toast{color:#fff}
+.final b{color:var(--txt)!important}
+.wm span{filter:drop-shadow(0 4px 0 #b4570f) drop-shadow(0 6px 6px #0003)}
 </style>
 </head>
 <body>
@@ -223,7 +259,7 @@ input[type=text]:focus{border-color:var(--gold)}
     <h2 id="winTxt"></h2>
     <div class="final" id="final"></div>
     <button class="btn" onclick="newGame(true)" data-t="newG"></button>
-    <p class="credit"><a style="color:#9aa0c8" href="https://instagram.com/alansari.tech" target="_blank">📸 @alansari.tech</a> · <a style="color:#9aa0c8" href="https://alansaritech.com" target="_blank">alansaritech.com</a></p>
+    <p class="credit"><a style="color:#6b7095" href="https://instagram.com/alansari.tech" target="_blank">📸 @alansari.tech</a> · <a style="color:#6b7095" href="https://alansaritech.com" target="_blank">alansaritech.com</a></p>
   </div>
 </section>
 
@@ -585,7 +621,7 @@ function endGame(auto){
   $("winTxt").textContent = a===b ? T("tie") : T("winner") + S.names[a>b?0:1];
   const f = $("final"); f.innerHTML = "";
   [0,1].forEach(t=>{ const d=document.createElement("div"); d.style.color = t===0?"var(--a)":"var(--b)";
-    d.textContent = S.names[t]; const s=document.createElement("b"); s.style.color="#fff"; s.textContent=S.scores[t]; d.appendChild(s); f.appendChild(d); });
+    d.textContent = S.names[t]; const s=document.createElement("b"); s.textContent=S.scores[t]; d.appendChild(s); f.appendChild(d); });
   S.screen = "end"; save(); show("endS");
 }
 function newGame(force){
