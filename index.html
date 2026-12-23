@@ -214,7 +214,7 @@ input[type=text]:focus{border-color:var(--gold)}
 window.addEventListener("error", e=>{ const b=document.getElementById("errbox"); b.style.display="block"; b.textContent="Error: "+e.message+" @"+(e.lineno||""); });
 </script>
 
-<script src="questions.js?v=7"></script>
+<script src="questions.js?v=8"></script>
 <script>
 const POINTS = {1:200, 2:400, 3:600};
 const AIDS = {ten:{ic:"🔟"}, time:{ic:"⏱️"}, hole:{ic:"🕳️"}};
@@ -437,7 +437,7 @@ function openQ(ci,i){
     img.className = "qimg " + ({F:"flag", M:"map", C:"photo", L:"brand"}[type]||"");
     img.style.transform = "";
     if(type==="L"){ // تلميح: جزء مكبّر من الشعار، يزيد التكبير مع الصعوبة
-      const z = {200:2.4, 400:3.2, 600:4.2}[cell.pts] || 3, cy = (parseFloat(crop)||.6)*45;
+      const z = {200:1.8, 400:3.2, 600:4.2}[cell.pts] || 3, cy = (parseFloat(crop)||.6)*45;
       img.style.transformOrigin = (25 + Math.random()*50).toFixed(0) + "% " + cy.toFixed(0) + "%";
       img.style.transform = "scale(" + z + ")";
       img.onload = ()=>{ wrap.style.height = Math.round(img.offsetHeight*(parseFloat(crop)||1)) + "px"; };
