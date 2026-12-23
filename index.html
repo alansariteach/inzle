@@ -90,6 +90,9 @@ input[type=text]:focus{border-color:var(--gold)}
 .qimg.map{background:#e9ecff;padding:14px}
 .qimg.photo{padding:0;max-height:240px}
 .qimg.brand{padding:18px;max-height:none;width:220px}
+.contact .links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.contact a{display:flex;align-items:center;gap:6px;justify-content:center;background:#232a5e;color:#fff;text-decoration:none;border-radius:12px;padding:10px 6px;font-weight:700;font-size:13px;direction:ltr;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact a span{font-size:16px}
 .credit{text-align:center;color:#5d638f;font-size:11px;margin-top:18px}
 .choices{display:none;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
 .choices span{background:#232a5e;border-radius:12px;padding:9px 6px;text-align:center;font-weight:700;font-size:14px;line-height:1.4}
@@ -149,6 +152,17 @@ input[type=text]:focus{border-color:var(--gold)}
       <li data-t="how5"></li>
     </ul>
   </div>
+  <div class="panel contact">
+    <h3 data-t="contactT"></h3>
+    <div class="links">
+      <a href="https://alansaritech.com" target="_blank" rel="noopener"><span>🌐</span>alansaritech.com</a>
+      <a href="https://instagram.com/alansari.tech" target="_blank" rel="noopener"><span>📸</span>@alansari.tech</a>
+      <a href="https://t.me/Alansaritech" target="_blank" rel="noopener"><span>✈️</span>@Alansaritech</a>
+      <a href="https://t.me/alansari_tech" target="_blank" rel="noopener"><span>📢</span>@alansari_tech</a>
+      <a href="https://wa.me/96597122534" target="_blank" rel="noopener"><span>💬</span>WhatsApp</a>
+      <a href="tel:+96597122534"><span>📞</span><bdi dir="ltr">+965 9712 2534</bdi></a>
+    </div>
+  </div>
   <p class="credit" data-t="credit"></p>
 </section>
 
@@ -205,6 +219,7 @@ input[type=text]:focus{border-color:var(--gold)}
     <h2 id="winTxt"></h2>
     <div class="final" id="final"></div>
     <button class="btn" onclick="newGame(true)" data-t="newG"></button>
+    <p class="credit"><a style="color:#9aa0c8" href="https://instagram.com/alansari.tech" target="_blank">📸 @alansari.tech</a> · <a style="color:#9aa0c8" href="https://alansaritech.com" target="_blank">alansaritech.com</a></p>
   </div>
 </section>
 
@@ -226,7 +241,7 @@ const I18N = {
   how3:"المقدّم ما يشوف الجواب إلا لمن يضغط «اظهر الإجابة»، وبعدها يحدد مين جاوب صح.",
   how4:"المقدّم يقدر يزيد أو ينقص النقاط بأزرار + و −.",
   how5:"لكل فريق ٣ وسائل مساعدة، كل وحدة مرة وحدة: 🔟 عشر خيارات (يطلع ١٠ أجوبة وواحد منها صح) · ⏱️ زيادة الوقت (+٣٠ ثانية) · 🕳️ الحفرة (لو جاوبتوا صح تنخصم نفس النقاط من الخصم).",
-  credit:"صور السيارات من Wikimedia Commons · الأعلام flagcdn · الخرائط mapsicon", back:"رجوع", endG:"إنهاء اللعبة", newG:"لعبة جديدة",
+  contactT:"تواصل معي", credit:"صور السيارات من Wikimedia Commons · الأعلام flagcdn · الخرائط mapsicon", back:"رجوع", endG:"إنهاء اللعبة", newG:"لعبة جديدة",
   pause:"⏸ إيقاف", play:"▶ تشغيل", steal:"فرصة الفريق الثاني", reveal:"اظهر الإجابة", whohint:"اختار الفريق اللي جاوب صح (تقدر تختار الاثنين)",
   cancel:"↩ رجوع للوحة بدون احتساب", teamA:"الفريق الأول", teamB:"الفريق الثاني", picks:" يختار ٣ فئات", nextA:"تأكيد ← الفريق الثاني", nextB:"ابدأ التحدي 🔥",
   taken:"هذي الفئة اختارها الفريق الثاني", max3:"اخترتوا ٣ فئات، شيلوا وحدة أول", to:" لـ ", turn:"🎯 الدور على: ", turn2:" — اختاروا سؤال", pts:" نقطة",
@@ -241,7 +256,7 @@ const I18N = {
   how3:"The host only sees the answer after tapping “Show answer”, then marks who got it right.",
   how4:"The host can add or remove points with the + and − buttons.",
   how5:"Each team has 3 lifelines, once each: 🔟 10 Choices (10 options, one is right) · ⏱️ Extra Time (+30 sec) · 🕳️ The Hole (answer right and the other team loses the same points).",
-  credit:"Car photos: Wikimedia Commons · Flags: flagcdn · Maps: mapsicon", back:"Back", endG:"End game", newG:"New game",
+  contactT:"Contact me", credit:"Car photos: Wikimedia Commons · Flags: flagcdn · Maps: mapsicon", back:"Back", endG:"End game", newG:"New game",
   pause:"⏸ Pause", play:"▶ Resume", steal:"Other team's chance", reveal:"Show answer", whohint:"Pick the team that answered right (you can pick both)",
   cancel:"↩ Back to board without scoring", teamA:"Team 1", teamB:"Team 2", picks:" picks 3 categories", nextA:"Confirm → Team 2", nextB:"Start the challenge 🔥",
   taken:"The other team already picked this category", max3:"You picked 3 already, remove one first", to:" for ", turn:"🎯 Turn: ", turn2:" — pick a question", pts:" pts",
